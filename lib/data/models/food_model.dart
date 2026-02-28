@@ -1,43 +1,44 @@
-// lib/data/models/food_model.dart
-
 class FoodModel {
   final String id;
   final String name;
   final String category;
   final int calories;
+  final String? imageBase64;
+  // 👇 2 ตัวแปรใหม่ที่เพิ่มเข้ามา!
+  final String? imageUrl;
+  final String description;
 
-  const FoodModel({
+  FoodModel({
     required this.id,
     required this.name,
     required this.category,
     required this.calories,
+    this.imageBase64,
+    this.imageUrl,
+    this.description = 'ไม่มีรายละเอียด', // ถ้าลืมใส่ ให้ขึ้นคำนี้
   });
-}
 
-const List<FoodModel> mockFoods = [
-  FoodModel(id: '1', name: 'Pad Krapow Moo', category: 'Rice', calories: 490),
-  FoodModel(id: '2', name: 'Pad Thai', category: 'Noodle', calories: 520),
-  FoodModel(id: '3', name: 'Som Tum', category: 'Salad', calories: 180),
-  FoodModel(id: '4', name: 'Tom Yum Goong', category: 'Soup', calories: 210),
-  FoodModel(id: '5', name: 'Green Curry', category: 'Rice', calories: 550),
-  FoodModel(id: '6', name: 'Khao Man Gai', category: 'Rice', calories: 480),
-  FoodModel(
-    id: '7',
-    name: 'KFC Fried Chicken',
-    category: 'Fast Food',
-    calories: 320,
-  ),
-  FoodModel(
-    id: '8',
-    name: 'Pizza Margherita',
-    category: 'Fast Food',
-    calories: 700,
-  ),
-  FoodModel(id: '9', name: 'Boat Noodles', category: 'Noodle', calories: 350),
-  FoodModel(
-    id: '10',
-    name: 'Mango Sticky Rice',
-    category: 'Dessert',
-    calories: 430,
-  ),
-];
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'name': name,
+      'category': category,
+      'calories': calories,
+      'imageBase64': imageBase64,
+      'imageUrl': imageUrl, // เพิ่ม
+      'description': description, // เพิ่ม
+    };
+  }
+
+  factory FoodModel.fromMap(Map<String, dynamic> map) {
+    return FoodModel(
+      id: map['id'] ?? '',
+      name: map['name'] ?? '',
+      category: map['category'] ?? '',
+      calories: map['calories']?.toInt() ?? 0,
+      imageBase64: map['imageBase64'],
+      imageUrl: map['imageUrl'], // เพิ่ม
+      description: map['description'] ?? 'ไม่มีรายละเอียด', // เพิ่ม
+    );
+  }
+}
