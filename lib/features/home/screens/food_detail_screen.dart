@@ -12,6 +12,9 @@ class FoodDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 👇 เช็คว่าตอนนี้เปิดโหมดมืดอยู่ไหม
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     final FoodModel? food = context
         .read<FoodProvider>()
         .foods
@@ -29,10 +32,8 @@ class FoodDetailScreen extends StatelessWidget {
       );
     }
 
-    // 👇 ฟังก์ชันสร้างรูปภาพที่ฉลาดขึ้น
     Widget buildHeaderImage() {
       if (food.imageBase64 != null && food.imageBase64!.isNotEmpty) {
-        // รูปจากการถ่ายกล้อง (Base64)
         return Image.memory(
           base64Decode(food.imageBase64!),
           width: double.infinity,
@@ -40,7 +41,6 @@ class FoodDetailScreen extends StatelessWidget {
           fit: BoxFit.cover,
         );
       } else if (food.imageUrl != null && food.imageUrl!.isNotEmpty) {
-        // รูปจากลิงก์อินเทอร์เน็ต (URL)
         return Image.network(
           food.imageUrl!,
           width: double.infinity,
@@ -49,25 +49,23 @@ class FoodDetailScreen extends StatelessWidget {
           errorBuilder: (context, error, stackTrace) => _buildFallbackImage(),
         );
       } else {
-        // ไม่มีรูปเลย โชว์ไอคอนส้ม
         return _buildFallbackImage();
       }
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF9F9F9),
+      // 💡 เอา backgroundColor: const Color(0xFFF9F9F9) ออกไปเลย เพื่อให้มันใช้สีพื้นหลังจาก Theme (Dark/Light) อัตโนมัติ
       appBar: AppBar(
         title: Text(
           food.name,
           style: GoogleFonts.kanit(
             fontWeight: FontWeight.bold,
             fontSize: 20,
-            color: Colors.white,
+            // 💡 ให้สีตัวอักษรเปลี่ยนตาม Theme AppBar
           ),
         ),
-        backgroundColor: const Color(0xFFFF6B35),
+        // 💡 เอา backgroundColor ออก เพื่อให้มันใช้สีจาก AppBarTheme ใน main.dart
         elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
       ),
       body: SingleChildScrollView(
         child: Column(
@@ -84,43 +82,48 @@ class FoodDetailScreen extends StatelessWidget {
                     style: GoogleFonts.kanit(
                       fontSize: 26,
                       fontWeight: FontWeight.bold,
-                      color: const Color(0xFF1A1A2E),
+                      // 💡 เปลี่ยนสีชื่ออาหารให้เห็นชัดในโหมดมืด
+                      color: isDark ? Colors.white : const Color(0xFF1A1A2E),
                     ),
                   ),
                   const SizedBox(height: 6),
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.category_outlined,
                         size: 16,
-                        color: Colors.grey,
+                        color: isDark ? Colors.white54 : Colors.grey,
                       ),
                       const SizedBox(width: 4),
                       Text(
                         food.category,
                         style: GoogleFonts.kanit(
                           fontSize: 14,
-                          color: Colors.grey,
+                          color: isDark ? Colors.white54 : Colors.grey,
                         ),
                       ),
                       const SizedBox(width: 16),
-                      const Icon(
+                      Icon(
                         Icons.local_fire_department_outlined,
                         size: 16,
-                        color: Colors.grey,
+                        color: isDark ? Colors.white54 : Colors.grey,
                       ),
                       const SizedBox(width: 4),
                       Text(
                         '${food.calories} kcal',
                         style: GoogleFonts.kanit(
                           fontSize: 14,
-                          color: Colors.grey,
+                          color: isDark ? Colors.white54 : Colors.grey,
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 24),
-                  const Divider(thickness: 1, color: Color(0xFFEEEEEE)),
+                  Divider(
+                    thickness: 1,
+                    // 💡 เปลี่ยนสีเส้นคั่นให้กลมกลืน
+                    color: isDark ? Colors.white12 : const Color(0xFFEEEEEE),
+                  ),
                   const SizedBox(height: 20),
                   Row(
                     children: [
@@ -128,7 +131,7 @@ class FoodDetailScreen extends StatelessWidget {
                         width: 4,
                         height: 20,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFF6B35),
+                          color: const Color(0xFFFF6B35), // สีส้มเก็บไว้
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -138,7 +141,10 @@ class FoodDetailScreen extends StatelessWidget {
                         style: GoogleFonts.kanit(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
-                          color: const Color(0xFF1A1A2E),
+                          // 💡 เปลี่ยนสีหัวข้อให้เข้ากับโหมด
+                          color: isDark
+                              ? Colors.white
+                              : const Color(0xFF1A1A2E),
                         ),
                       ),
                     ],
@@ -148,21 +154,26 @@ class FoodDetailScreen extends StatelessWidget {
                     width: double.infinity,
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      // 💡 เปลี่ยนสีพื้นหลังกล่องข้อความ
+                      color: isDark ? const Color(0xFF16213E) : Colors.white,
                       borderRadius: BorderRadius.circular(12),
                       boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.05),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
+                        if (!isDark) // โหมดมืดไม่ต้องมีเงา จะได้ดูแบนๆ เท่ๆ
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.05),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
                       ],
                     ),
                     child: Text(
-                      food.description, // 👇 เปลี่ยนมาดึงค่าจาก Model ตรงนี้!
+                      food.description,
                       style: GoogleFonts.kanit(
                         fontSize: 15,
-                        color: const Color(0xFF444444),
+                        // 💡 เปลี่ยนสีตัวหนังสือในกล่อง
+                        color: isDark
+                            ? Colors.white70
+                            : const Color(0xFF444444),
                         height: 1.6,
                       ),
                     ),

@@ -1,6 +1,6 @@
 // lib/features/home/widgets/food_card.dart
 
-import 'dart:convert'; // 👇 เพิ่ม Import สำคัญเพื่อแกะรหัสรูปภาพ
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:kin_rai_dee/data/models/food_model.dart';
@@ -13,23 +13,29 @@ class FoodCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // ฟังก์ชันสร้างส่วนแสดงรูปภาพ
+    // 👇 เช็คว่าตอนนี้เปิดโหมดมืดอยู่ไหม
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     Widget buildImage() {
-      // 👇 ถ้าอาหารจานนี้มีข้อมูลรูปภาพ
       if (food.imageBase64 != null) {
         return Image.memory(
-          base64Decode(food.imageBase64!), // แกะรหัสข้อความเป็นรูป
-          fit: BoxFit.cover, // ให้รูปขยายเต็มพื้นที่
+          base64Decode(food.imageBase64!),
+          fit: BoxFit.cover,
           width: double.infinity,
           height: 120,
         );
       } else {
-        // 👇 ถ้าไม่มีรูป ให้โชว์ไอคอนสีเทาเหมือนเดิม
         return Container(
           width: double.infinity,
           height: 120,
-          color: Colors.grey[300],
-          child: const Icon(Icons.fastfood, size: 50, color: Colors.grey),
+          // 💡 ถ้าโหมดมืด ให้กล่องใส่รูปที่ไม่มีรูปเป็นสีเทาเข้ม กลืนไปกับการ์ด
+          color: isDark ? const Color(0xFF2A2A40) : Colors.grey[300],
+          child: Icon(
+            Icons.fastfood,
+            size: 50,
+            // 💡 ไอคอนก็ปรับสีให้อ่อนลงในโหมดมืด
+            color: isDark ? Colors.white38 : Colors.grey,
+          ),
         );
       }
     }
@@ -39,14 +45,11 @@ class FoodCard extends StatelessWidget {
       child: Card(
         elevation: 4,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        clipBehavior: Clip.antiAlias, // บังคับให้รูปมีมุมโค้งตาม Card
+        clipBehavior: Clip.antiAlias,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // เรียกใช้ฟังก์ชันสร้างรูป
             buildImage(),
-
-            // Food Details
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
               child: Column(
@@ -57,7 +60,8 @@ class FoodCard extends StatelessWidget {
                     style: GoogleFonts.kanit(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Colors.black87,
+                      // 💡 เปลี่ยนสีชื่ออาหารให้เห็นชัดในโหมดมืด
+                      color: isDark ? Colors.white : Colors.black87,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -81,7 +85,10 @@ class FoodCard extends StatelessWidget {
                               '${food.calories} kcal',
                               style: GoogleFonts.kanit(
                                 fontSize: 12,
-                                color: Colors.grey[600],
+                                // 💡 ปรับสีแคลอรีให้กลมกลืน
+                                color: isDark
+                                    ? Colors.white54
+                                    : Colors.grey[600],
                               ),
                             ),
                           ],

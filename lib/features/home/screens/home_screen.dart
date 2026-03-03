@@ -6,6 +6,7 @@ import 'package:kin_rai_dee/data/models/food_model.dart';
 import 'package:kin_rai_dee/features/home/widgets/food_card.dart';
 import 'package:kin_rai_dee/features/home/providers/food_provider.dart';
 import 'package:kin_rai_dee/features/home/widgets/random_food_dialog.dart';
+import 'package:kin_rai_dee/features/home/providers/theme_provider.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -66,6 +67,9 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 👇 เช็คว่าตอนนี้แอปเปิด Dark Mode อยู่หรือเปล่า เพื่อเอาไปปรับสีตัวหนังสือ
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -73,12 +77,29 @@ class HomeScreen extends StatelessWidget {
           style: GoogleFonts.kanit(
             fontSize: 22,
             fontWeight: FontWeight.bold,
-            color: Colors.white,
+            // 💡 เอา color: Colors.white ออก เพื่อให้ AppBarTheme ใน main.dart จัดการสีให้เข้ากับโหมด
           ),
         ),
-        backgroundColor: Colors.orange,
+        // 💡 เอา backgroundColor: Colors.orange ออก เพื่อให้โหมดมืดทำงานได้สมบูรณ์
         centerTitle: true,
         elevation: 2,
+
+        // 👇👇 พระเอกของเรา! ปุ่มสลับโหมดมืด/สว่าง 👇👇
+        actions: [
+          Consumer<ThemeProvider>(
+            builder: (context, themeProvider, child) {
+              return IconButton(
+                icon: Icon(
+                  themeProvider.isDarkMode ? Icons.light_mode : Icons.dark_mode,
+                ),
+                onPressed: () {
+                  themeProvider.toggleTheme(); // กดปุ๊บ สลับธีมปั๊บ!
+                },
+              );
+            },
+          ),
+          const SizedBox(width: 8),
+        ],
       ),
       body: Consumer<FoodProvider>(
         builder: (context, provider, _) {
@@ -90,12 +111,13 @@ class HomeScreen extends StatelessWidget {
                   'วันนี้อยากกินแนวไหน?',
                   style: GoogleFonts.kanit(
                     fontSize: 20,
-                    color: Colors.grey[700],
+                    // 💡 ถ้าเป็นโหมดมืด ให้ใช้สีเทาอ่อน ถ้าโหมดสว่างใช้สีเทาเข้ม
+                    color: isDark ? Colors.white70 : Colors.grey[700],
                   ),
                 ),
                 const SizedBox(height: 16),
 
-                // 👇 พระเอกของเรา! แถบเลือกหมวดหมู่ (Chips)
+                // 👇 แถบเลือกหมวดหมู่ (Chips)
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
@@ -106,7 +128,10 @@ class HomeScreen extends StatelessWidget {
                       label: Text(
                         category,
                         style: GoogleFonts.kanit(
-                          color: isSelected ? Colors.white : Colors.black87,
+                          // 💡 ปรับสีตัวหนังสือให้เข้ากับโหมดมืด
+                          color: isSelected
+                              ? Colors.white
+                              : (isDark ? Colors.white70 : Colors.black87),
                           fontWeight: isSelected
                               ? FontWeight.bold
                               : FontWeight.normal,
@@ -114,7 +139,10 @@ class HomeScreen extends StatelessWidget {
                       ),
                       selected: isSelected,
                       selectedColor: Colors.orange,
-                      backgroundColor: Colors.grey[200],
+                      // 💡 ปรับสีพื้นหลังปุ่มตอนไม่ได้กด ให้เข้ากับโหมดมืด
+                      backgroundColor: isDark
+                          ? Colors.grey[800]
+                          : Colors.grey[200],
                       onSelected: (selected) {
                         if (selected) {
                           provider.setCategory(category);
@@ -167,7 +195,8 @@ class HomeScreen extends StatelessWidget {
                   'เมนูล่าสุดที่สุ่มได้...',
                   style: GoogleFonts.kanit(
                     fontSize: 16,
-                    color: Colors.grey[600],
+                    // 💡 ปรับสีตัวหนังสือให้เข้ากับโหมดมืด
+                    color: isDark ? Colors.white54 : Colors.grey[600],
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -191,7 +220,7 @@ class HomeScreen extends StatelessWidget {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push('/menu'),
-        backgroundColor: Colors.orange,
+        // 💡 เอา backgroundColor: Colors.orange ออก เพื่อให้มันดึงสีจาก theme ใน main.dart
         icon: const Icon(Icons.restaurant_menu, color: Colors.white),
         label: Text(
           'My Menu',
