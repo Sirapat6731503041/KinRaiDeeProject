@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:kin_rai_dee/data/models/food_model.dart';
@@ -218,18 +219,53 @@ class HomeScreen extends StatelessWidget {
           );
         },
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.push('/menu'),
-        // 💡 เอา backgroundColor: Colors.orange ออก เพื่อให้มันดึงสีจาก theme ใน main.dart
-        icon: const Icon(Icons.restaurant_menu, color: Colors.white),
-        label: Text(
-          'My Menu',
-          style: GoogleFonts.kanit(
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-            color: Colors.white,
+      floatingActionButton: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (kDebugMode)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8.0),
+              child: FloatingActionButton.small(
+                heroTag: 'uploadFab',
+                backgroundColor: Colors.green,
+                onPressed: () async {
+                  final provider = context.read<FoodProvider>();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('กำลังอัปโหลดข้อมูลตัวอย่าง...')),
+                  );
+                  try {
+                    await provider.uploadDefaultDataToFirestore();
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('อัปโหลดสำเร็จ 🎉')),
+                      );
+                    }
+                  } catch (e) {
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('อัปโหลดล้มเหลว: $e')),
+                      );
+                    }
+                  }
+                },
+                child: const Icon(Icons.cloud_upload_outlined),
+              ),
+            ),
+          FloatingActionButton.extended(
+            heroTag: 'menuFab',
+            onPressed: () => context.push('/menu'),
+            // 💡 เอา backgroundColor: Colors.orange ออก เพื่อให้มันดึงสีจาก theme ใน main.dart
+            icon: const Icon(Icons.restaurant_menu, color: Colors.white),
+            label: Text(
+              'My Menu',
+              style: GoogleFonts.kanit(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
+              ),
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
